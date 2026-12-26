@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NEXO TERMINAL // SOUNDBOARD EDITION</title>
+<style>
+  body {
+    background-color: #090014;
+    color: #b84dff;
+    font-family: 'Courier New', Courier, monospace;
+    margin: 0;
+    padding: 20px;
+    overflow: hidden;
+    user-select: none;
+    transition: background-color 0.1s;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #7a00cc;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 8px #b84dff;
+  }
+  .btn-main {
+    background: #002b18;
+    color: #00ff88;
+    border: 2px solid #00ff88;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+  }
+  .btn-main:hover { background: #004d2b; }
+
+  #terminal {
+    height: 80vh;
+    overflow-y: auto;
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    text-shadow: 0 0 5px #9d4edd;
+  }
+
+  /* Panel gigante de ACCESO CONCEDIDO + Botonera */
+  #panelAcceso {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 750px;
+    background: #0d001f;
+    border: 3px solid #00ff88;
+    padding: 25px;
+    box-shadow: 0 0 40px rgba(0, 255, 136, 0.7);
+    z-index: 100;
+    text-align: center;
+  }
+  #tituloAcceso {
+    color: #00ff88;
+    font-size: 32px;
+    font-weight: bold;
+    text-shadow: 0 0 15px #00ff88;
+    margin-bottom: 8px;
+  }
+  #subtituloAcceso {
+    color: #e0aaff;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .grid-sonidos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .btn-gigante {
+    background: #1a0033;
+    color: #fff;
+    border: 2px solid #b84dff;
+    padding: 18px 12px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(184, 77, 255, 0.4);
+    transition: transform 0.08s, background 0.1s;
+  }
+  .btn-gigante:hover {
+    background: #3c0070;
+    transform: scale(1.03);
+  }
+  .btn-gigante:active { transform: scale(0.97); }
+  .btn-broma {
+    border-color: #ff2a6d;
+    color: #ff85a2;
+    box-shadow: 0 0 15px rgba(255, 42, 109, 0.5);
+  }
+  .btn-cerrar {
+    margin-top: 18px;
+    background: transparent;
+    color: #aaa;
+    border: 1px solid #555;
+    padding: 8px 16px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn-cerrar:hover { color: #fff; border-color: #fff; }
+
+  .temblor { animation: vibrar 0.07s infinite; }
+  @keyframes vibrar {
+    0% { transform: translate(3px, 2px); }
+    50% { transform: translate(-3px, -2px); }
+    100% { transform: translate(2px, -3px); }
+  }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div><strong>NEXO_OS v6.0</strong> // Escribe en el teclado para hackear...</div>
+  <button class="btn-main" onclick="abrirAcceso()">[ENTER] ACCESO CONCEDIDO 🔓</button>
+</div>
+
+<div id="terminal">Iniciando protocolo de intrusión...<br>Teclea rápido para cargar código y presiona [ENTER] cuando estés listo:<br><br></div>
+
+<!-- Alerta gigante con botones de efectos de sonido -->
+<div id="panelAcceso">
+  <div id="tituloAcceso">✅ ACCESO CONCEDIDO</div>
+  <div id="subtituloAcceso">PANEL DE AUDIO TÁCTICO — Haz clic en los botones gigantes o presiona las teclas [1] al [8]</div>
+  
+  <div class="grid-sonidos">
+    <button class="btn-gigante btn-broma" id="btn1" onclick="toggleAfeitadora()">[1] 🪒 AFEITADORA (Broma)</button>
+    <button class="btn-gigante btn-broma" id="btn2" onclick="toggleSirena()">[2] 🚨 SIRENA NUCLEAR</button>
+    <button class="btn-gigante" onclick="sonidoExplosion()">[3] 💥 EXPLOSIÓN RPG</button>
+    <button class="btn-gigante" onclick="sonidoLaser()">[4] 🔫 DISPARO LÁSER</button>
+    <button class="btn-gigante" onclick="sonidoUFO()">[5] 🛸 OVNI / ALIEN</button>
+    <button class="btn-gigante" onclick="sonidoError()">[6] ❌ ERROR CRÍTICO</button>
+    <button class="btn-gigante" onclick="sonidoBocina()">[7] 📯 BOCINA ÉPICA</button>
+    <button class="btn-gigante" onclick="sonidoVictoria()">[8] 🏆 NIVEL COMPLETADO</button>
+  </div>
+
+  <button class="btn-cerrar" onclick="cerrarAcceso()">[ESC] Cerrar panel y volver a hackear</button>
+</div>
+
+<script>
+  const codigoFalso = `
+async function bypassFirewall(targetIP) {
+  const nodes = ["192.168.0.104", "10.0.88.21", "NEXO_NODE_ALPHA"];
+  for (let node of nodes) {
+    console.log("[+] Inyectando payload en " + node + " ... OK");
+    await decryptHash("0x99FA21B8C77E001");
+  }
+  return "ROOT_ACCESS_GRANTED";
+}
+class QuantumCipher {
+  constructor(key) { this.key = key ^ 0x55AA; }
+  overrideSecurity() {
+    if (SYSTEM.lock === true) {
+      SYSTEM.lock = false;
+      emitSignal("OVERRIDE_COMPLETE");
+    }
+  }
+}
+// Descargando archivos secretos... [██████████] 100%
+`;
+
+  let indice = 0;
+  const terminal = document.getElementById("terminal");
+  const panelAcceso = document.getElementById("panelAcceso");
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function checkAudio() {
+    if (ctx.state === "suspended") ctx.resume();
+  }
+
+  function abrirAcceso() {
+    panelAcceso.style.display = "block";
+    sonidoVictoria();
+  }
+
+  function cerrarAcceso() {
+    panelAcceso.style.display = "none";
+    apagarContinuos();
+  }
+
+  function bipTecla() {
+    checkAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(650 + Math.random() * 250, ctx.currentTime);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.04);
+  }
+
+  // [1] Afeitadora eléctrica
+  let razorOsc1 = null, razorOsc2 = null, razorOn = false;
+  function toggleAfeitadora() {
+    checkAudio();
+    if (!razorOn) {
+      apagarContinuos();
+      razorOsc1 = ctx.createOscillator();
+      razorOsc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      razorOsc1.type = "sawtooth";
+      razorOsc1.frequency.setValueAtTime(115, ctx.currentTime);
+      razorOsc2.type = "square";
+      razorOsc2.frequency.setValueAtTime(232, ctx.currentTime);
+      gain.gain.setValueAtTime(0.38, ctx.currentTime);
+      razorOsc1.connect(gain);
+      razorOsc2.connect(gain);
+      gain.connect(ctx.destination);
+      razorOsc1.start();
+      razorOsc2.start();
+      razorOn = true;
+      document.body.classList.add("temblor");
+      document.getElementById("btn1").textContent = "🛑 APAGAR AFEITADORA [1]";
+    } else {
+      apagarContinuos();
+    }
+  }
+
+  // [2] Sirena nuclear
+  let sirenOsc = null, sirenInterval = null, sirenOn = false;
+  function toggleSirena() {
+    checkAudio();
+    if (!sirenOn) {
+      apagarContinuos();
+      sirenOsc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      sirenOsc.type = "sawtooth";
+      sirenOsc.frequency.setValueAtTime(440, ctx.currentTime);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      sirenOsc.connect(gain);
+      gain.connect(ctx.destination);
+      sirenOsc.start();
+      sirenOn = true;
+      document.getElementById("btn2").textContent = "🛑 APAGAR SIRENA [2]";
+
+      let up = true;
+      sirenInterval = setInterval(() => {
+        const now = ctx.currentTime;
+        if (up) {
+          sirenOsc.frequency.linearRampToValueAtTime(900, now + 0.35);
+          document.body.style.backgroundColor = "#330014";
+        } else {
+          sirenOsc.frequency.linearRampToValueAtTime(440, now + 0.35);
+          document.body.style.backgroundColor = "#090014";
+        }
+        up = !up;
+      }, 350);
+    } else {
+      apagarContinuos();
+    }
+  }
+
+  // [3] Explosión RPG (Ruido blanco filtrado)
+  function sonidoExplosion() {
+    checkAudio();
+    const bufferSize = ctx.sampleRate * 0.7;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(800, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.7);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.6, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.7);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  }
+
+  // [4] Láser futurista
+  function sonidoLaser() {
+    checkAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(1200, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.25);
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  }
+
+  // [5] OVNI / Alien
+  function sonidoUFO() {
+    checkAudio();
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const gain = ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(550, ctx.currentTime);
+    lfo.frequency.setValueAtTime(12, ctx.currentTime);
+    lfoGain.gain.setValueAtTime(180, ctx.currentTime);
+
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    lfo.start();
+    osc.stop(ctx.currentTime + 0.8);
+    lfo.stop(ctx.currentTime + 0.8);
+  }
+
+  // [6] Error crítico
+  function sonidoError() {
+    checkAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(120, ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(75, ctx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  }
+
+  // [7] Bocina épica
+  function sonidoBocina() {
+    checkAudio();
+    [220, 277.18, 329.63].forEach(freq => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+    });
+  }
+
+  // [8] Nivel completado
+  function sonidoVictoria() {
+    checkAudio();
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.08);
+      osc.stop(ctx.currentTime + i * 0.08 + 0.3);
+    });
+  }
+
+  function apagarContinuos() {
+    if (razorOn && razorOsc1 && razorOsc2) {
+      razorOsc1.stop();
+      razorOsc2.stop();
+      razorOn = false;
+      document.body.classList.remove("temblor");
+      document.getElementById("btn1").textContent = "[1] 🪒 AFEITADORA (Broma)";
+    }
+    if (sirenOn && sirenOsc) {
+      clearInterval(sirenInterval);
+      sirenOsc.stop();
+      sirenOn = false;
+      document.body.style.backgroundColor = "#090014";
+      document.getElementById("btn2").textContent = "[2] 🚨 SIRENA NUCLEAR";
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { abrirAcceso(); return; }
+    if (e.key === "Escape") { cerrarAcceso(); return; }
+    if (e.key === "1") { toggleAfeitadora(); return; }
+    if (e.key === "2") { toggleSirena(); return; }
+    if (e.key === "3") { sonidoExplosion(); return; }
+    if (e.key === "4") { sonidoLaser(); return; }
+    if (e.key === "5") { sonidoUFO(); return; }
+    if (e.key === "6") { sonidoError(); return; }
+    if (e.key === "7") { sonidoBocina(); return; }
+    if (e.key === "8") { sonidoVictoria(); return; }
+
+    bipTecla();
+    terminal.textContent += codigoFalso.slice(indice, indice + 6);
+    indice += 6;
+    if (indice >= codigoFalso.length) indice = 0;
+    terminal.scrollTop = terminal.scrollHeight;
+  });
+</script>
+</body>
+</html>
