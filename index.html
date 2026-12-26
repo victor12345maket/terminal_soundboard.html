@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>NEXO TERMINAL // SOUNDBOARD EDITION</title>
+<title>NEXO TERMINAL // SOUNDBOARD & SECRET STUDIO</title>
 <style>
   body {
     background-color: #090014;
@@ -22,6 +22,24 @@
     padding-bottom: 12px;
     margin-bottom: 15px;
     text-shadow: 0 0 8px #b84dff;
+  }
+  /* Botón súper escondido al lado de NEXO_OS */
+  #secretTrigger {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #16002b;
+    border: 1px solid #260047;
+    margin-left: 8px;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 0.3s;
+  }
+  #secretTrigger:hover {
+    background-color: #00f5d4;
+    box-shadow: 0 0 12px #00f5d4;
+    transform: scale(1.3);
   }
   .btn-main {
     background: #002b18;
@@ -45,63 +63,88 @@
     text-shadow: 0 0 5px #9d4edd;
   }
 
-  /* Panel gigante de ACCESO CONCEDIDO + Botonera */
-  #panelAcceso {
+  /* Modales (Acceso Concedido y Estudio Secreto) */
+  .modal-panel {
     display: none;
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 85%;
-    max-width: 750px;
+    width: 88%;
+    max-width: 780px;
     background: #0d001f;
-    border: 3px solid #00ff88;
     padding: 25px;
-    box-shadow: 0 0 40px rgba(0, 255, 136, 0.7);
     z-index: 100;
     text-align: center;
   }
-  #tituloAcceso {
-    color: #00ff88;
-    font-size: 32px;
-    font-weight: bold;
-    text-shadow: 0 0 15px #00ff88;
-    margin-bottom: 8px;
+  #panelAcceso {
+    border: 3px solid #00ff88;
+    box-shadow: 0 0 40px rgba(0, 255, 136, 0.7);
   }
-  #subtituloAcceso {
+  #panelMusica {
+    border: 3px solid #00f5d4;
+    box-shadow: 0 0 45px rgba(0, 245, 212, 0.7);
+  }
+  .titulo-modal {
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .subtitulo-modal {
     color: #e0aaff;
     font-size: 14px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
-  .grid-sonidos {
+  .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
   }
   .btn-gigante {
     background: #1a0033;
     color: #fff;
     border: 2px solid #b84dff;
-    padding: 18px 12px;
+    padding: 16px 10px;
     font-family: inherit;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 0 12px rgba(184, 77, 255, 0.4);
-    transition: transform 0.08s, background 0.1s;
+    box-shadow: 0 0 10px rgba(184, 77, 255, 0.4);
+    transition: transform 0.08s, background 0.15s;
   }
   .btn-gigante:hover {
     background: #3c0070;
     transform: scale(1.03);
   }
-  .btn-gigante:active { transform: scale(0.97); }
+  .btn-gigante:active { transform: scale(0.96); }
   .btn-broma {
     border-color: #ff2a6d;
     color: #ff85a2;
-    box-shadow: 0 0 15px rgba(255, 42, 109, 0.5);
+  }
+  .btn-loop {
+    border-color: #00f5d4;
+    color: #00f5d4;
+  }
+  .btn-loop.activo {
+    background: #00f5d4;
+    color: #090014;
+    box-shadow: 0 0 20px #00f5d4;
+  }
+  .btn-nota {
+    background: #240046;
+    border-color: #e0aaff;
+    color: #fff;
+    padding: 22px 5px;
+    font-size: 18px;
   }
   .btn-cerrar {
-    margin-top: 18px;
+    margin-top: 16px;
     background: transparent;
     color: #aaa;
     border: 1px solid #555;
@@ -122,18 +165,20 @@
 <body>
 
 <div id="hud">
-  <div><strong>NEXO_OS v6.0</strong> // Escribe en el teclado para hackear...</div>
+  <div>
+    <strong>NEXO_OS v7.0</strong><span id="secretTrigger" title="???" onclick="abrirMusica()"></span> // Escribe en el teclado para hackear...
+  </div>
   <button class="btn-main" onclick="abrirAcceso()">[ENTER] ACCESO CONCEDIDO 🔓</button>
 </div>
 
 <div id="terminal">Iniciando protocolo de intrusión...<br>Teclea rápido para cargar código y presiona [ENTER] cuando estés listo:<br><br></div>
 
-<!-- Alerta gigante con botones de efectos de sonido -->
-<div id="panelAcceso">
-  <div id="tituloAcceso">✅ ACCESO CONCEDIDO</div>
-  <div id="subtituloAcceso">PANEL DE AUDIO TÁCTICO — Haz clic en los botones gigantes o presiona las teclas [1] al [8]</div>
+<!-- Panel 1: ACCESO CONCEDIDO (Efectos y Bromas) -->
+<div id="panelAcceso" class="modal-panel">
+  <div class="titulo-modal" style="color:#00ff88; text-shadow:0 0 15px #00ff88;">✅ ACCESO CONCEDIDO</div>
+  <div class="subtitulo-modal">PANEL DE AUDIO TÁCTICO — Clic o teclas [1] al [8]</div>
   
-  <div class="grid-sonidos">
+  <div class="grid-2">
     <button class="btn-gigante btn-broma" id="btn1" onclick="toggleAfeitadora()">[1] 🪒 AFEITADORA (Broma)</button>
     <button class="btn-gigante btn-broma" id="btn2" onclick="toggleSirena()">[2] 🚨 SIRENA NUCLEAR</button>
     <button class="btn-gigante" onclick="sonidoExplosion()">[3] 💥 EXPLOSIÓN RPG</button>
@@ -144,7 +189,31 @@
     <button class="btn-gigante" onclick="sonidoVictoria()">[8] 🏆 NIVEL COMPLETADO</button>
   </div>
 
-  <button class="btn-cerrar" onclick="cerrarAcceso()">[ESC] Cerrar panel y volver a hackear</button>
+  <button class="btn-cerrar" onclick="cerrarTodo()">[ESC] Cerrar panel</button>
+</div>
+
+<!-- Panel 2: SECCIÓN SECRETA DE MÚSICA -->
+<div id="panelMusica" class="modal-panel">
+  <div class="titulo-modal" style="color:#00f5d4; text-shadow:0 0 15px #00f5d4;">🎧 NEXO SECRET SYNTH STUDIO</div>
+  <div class="subtitulo-modal">Activa las pistas de fondo (todas encajan en ritmo) y toca melodías abajo sin desafinar</div>
+
+  <div class="grid-2">
+    <button class="btn-gigante btn-loop" id="loopBeat" onclick="togglePista('beat')">🥁 1. BEAT ELECTRÓNICO (OFF)</button>
+    <button class="btn-gigante btn-loop" id="loopBass" onclick="togglePista('bass')">🎸 2. BAJO CYBERPUNK (OFF)</button>
+    <button class="btn-gigante btn-loop" id="loopArp" onclick="togglePista('arp')">🎹 3. ARPEGIO NEÓN (OFF)</button>
+    <button class="btn-gigante btn-loop" id="loopPad" onclick="togglePista('pad')">🌌 4. ATMÓSFERA ESPACIAL (OFF)</button>
+  </div>
+
+  <div style="color:#e0aaff; font-size:13px; margin-bottom:8px;">🎹 TECLADO DE MELODÍA (Siempre suena bien encima del ritmo):</div>
+  <div class="grid-5">
+    <button class="btn-gigante btn-nota" onclick="tocarNota(261.63)">DO</button>
+    <button class="btn-gigante btn-nota" onclick="tocarNota(311.13)">MI♭</button>
+    <button class="btn-gigante btn-nota" onclick="tocarNota(349.23)">FA</button>
+    <button class="btn-gigante btn-nota" onclick="tocarNota(392.00)">SOL</button>
+    <button class="btn-gigante btn-nota" onclick="tocarNota(466.16)">SI♭</button>
+  </div>
+
+  <button class="btn-cerrar" onclick="cerrarTodo()">[ESC] Salir del estudio secreto</button>
 </div>
 
 <script>
@@ -172,6 +241,7 @@ class QuantumCipher {
   let indice = 0;
   const terminal = document.getElementById("terminal");
   const panelAcceso = document.getElementById("panelAcceso");
+  const panelMusica = document.getElementById("panelMusica");
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
   function checkAudio() {
@@ -179,13 +249,22 @@ class QuantumCipher {
   }
 
   function abrirAcceso() {
+    cerrarTodo();
     panelAcceso.style.display = "block";
     sonidoVictoria();
   }
 
-  function cerrarAcceso() {
+  function abrirMusica() {
+    cerrarTodo();
+    panelMusica.style.display = "block";
+    sonidoVictoria();
+  }
+
+  function cerrarTodo() {
     panelAcceso.style.display = "none";
+    panelMusica.style.display = "none";
     apagarContinuos();
+    detenerMusica();
   }
 
   function bipTecla() {
@@ -202,7 +281,155 @@ class QuantumCipher {
     osc.stop(ctx.currentTime + 0.04);
   }
 
-  // [1] Afeitadora eléctrica
+  // --- MOTOR MUSICAL SINCRONIZADO (120 BPM = 1 paso cada 250ms) ---
+  let pistasActivas = { beat: false, bass: false, arp: false, pad: false };
+  let relojMusical = null;
+  let paso = 0;
+
+  const notasBajo = [130.81, 130.81, 155.56, 155.56, 174.61, 174.61, 196.00, 155.56];
+  const notasArp  = [523.25, 622.25, 783.99, 622.25, 698.46, 783.99, 932.33, 783.99];
+  const notasPad  = [261.63, 261.63, 261.63, 261.63, 349.23, 349.23, 392.00, 392.00];
+
+  function togglePista(nombre) {
+    checkAudio();
+    pistasActivas[nombre] = !pistasActivas[nombre];
+
+    const mapBtn = {
+      beat: ["loopBeat", "🥁 1. BEAT ELECTRÓNICO"],
+      bass: ["loopBass", "🎸 2. BAJO CYBERPUNK"],
+      arp:  ["loopArp",  "🎹 3. ARPEGIO NEÓN"],
+      pad:  ["loopPad",  "🌌 4. ATMÓSFERA ESPACIAL"]
+    };
+
+    const btn = document.getElementById(mapBtn[nombre][0]);
+    if (pistasActivas[nombre]) {
+      btn.classList.add("activo");
+      btn.textContent = mapBtn[nombre][1] + " (ON)";
+    } else {
+      btn.classList.remove("activo");
+      btn.textContent = mapBtn[nombre][1] + " (OFF)";
+    }
+
+    const algunaActiva = Object.values(pistasActivas).some(v => v);
+    if (algunaActiva && !relojMusical) {
+      paso = 0;
+      tocarPasoMusical();
+      relojMusical = setInterval(tocarPasoMusical, 250);
+    } else if (!algunaActiva && relojMusical) {
+      clearInterval(relojMusical);
+      relojMusical = null;
+    }
+  }
+
+  function tocarPasoMusical() {
+    const t = ctx.currentTime;
+    const idx = paso % 8;
+
+    // 1. Beat (Bombo en pares, Platillo/Caja en impares)
+    if (pistasActivas.beat) {
+      if (idx % 2 === 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(140, t);
+        osc.frequency.exponentialRampToValueAtTime(35, t + 0.15);
+        gain.gain.setValueAtTime(0.45, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      } else {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.08);
+      }
+    }
+
+    // 2. Bajo Cyberpunk
+    if (pistasActivas.bass) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(notasBajo[idx], t);
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.22);
+    }
+
+    // 3. Arpegio Neón
+    if (pistasActivas.arp) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(notasArp[idx], t);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.005, t + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    }
+
+    // 4. Pad Espacial (cada 4 pasos)
+    if (pistasActivas.pad && idx % 4 === 0) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(notasPad[idx], t);
+      gain.gain.setValueAtTime(0.01, t);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.005, t + 0.95);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.95);
+    }
+
+    paso++;
+  }
+
+  function tocarNota(freq) {
+    checkAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.28, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  }
+
+  function detenerMusica() {
+    if (relojMusical) {
+      clearInterval(relojMusical);
+      relojMusical = null;
+    }
+    pistasActivas = { beat: false, bass: false, arp: false, pad: false };
+    document.getElementById("loopBeat").classList.remove("activo");
+    document.getElementById("loopBeat").textContent = "🥁 1. BEAT ELECTRÓNICO (OFF)";
+    document.getElementById("loopBass").classList.remove("activo");
+    document.getElementById("loopBass").textContent = "🎸 2. BAJO CYBERPUNK (OFF)";
+    document.getElementById("loopArp").classList.remove("activo");
+    document.getElementById("loopArp").textContent = "🎹 3. ARPEGIO NEÓN (OFF)";
+    document.getElementById("loopPad").classList.remove("activo");
+    document.getElementById("loopPad").textContent = "🌌 4. ATMÓSFERA ESPACIAL (OFF)";
+  }
+
+  // --- EFECTOS DE SONIDO Y BROMAS ---
   let razorOsc1 = null, razorOsc2 = null, razorOn = false;
   function toggleAfeitadora() {
     checkAudio();
@@ -229,7 +456,6 @@ class QuantumCipher {
     }
   }
 
-  // [2] Sirena nuclear
   let sirenOsc = null, sirenInterval = null, sirenOn = false;
   function toggleSirena() {
     checkAudio();
@@ -263,34 +489,27 @@ class QuantumCipher {
     }
   }
 
-  // [3] Explosión RPG (Ruido blanco filtrado)
   function sonidoExplosion() {
     checkAudio();
     const bufferSize = ctx.sampleRate * 0.7;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
-
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(800, ctx.currentTime);
     filter.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.7);
-
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.6, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.7);
-
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
     noise.start();
   }
 
-  // [4] Láser futurista
   function sonidoLaser() {
     checkAudio();
     const osc = ctx.createOscillator();
@@ -306,34 +525,28 @@ class QuantumCipher {
     osc.stop(ctx.currentTime + 0.25);
   }
 
-  // [5] OVNI / Alien
   function sonidoUFO() {
     checkAudio();
     const osc = ctx.createOscillator();
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     const gain = ctx.createGain();
-
     osc.type = "sine";
     osc.frequency.setValueAtTime(550, ctx.currentTime);
     lfo.frequency.setValueAtTime(12, ctx.currentTime);
     lfoGain.gain.setValueAtTime(180, ctx.currentTime);
-
     gain.gain.setValueAtTime(0.25, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
-
     lfo.connect(lfoGain);
     lfoGain.connect(osc.frequency);
     osc.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start();
     lfo.start();
     osc.stop(ctx.currentTime + 0.8);
     lfo.stop(ctx.currentTime + 0.8);
   }
 
-  // [6] Error crítico
   function sonidoError() {
     checkAudio();
     const osc = ctx.createOscillator();
@@ -349,7 +562,6 @@ class QuantumCipher {
     osc.stop(ctx.currentTime + 0.35);
   }
 
-  // [7] Bocina épica
   function sonidoBocina() {
     checkAudio();
     [220, 277.18, 329.63].forEach(freq => {
@@ -366,7 +578,6 @@ class QuantumCipher {
     });
   }
 
-  // [8] Nivel completado
   function sonidoVictoria() {
     checkAudio();
     [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
@@ -402,7 +613,7 @@ class QuantumCipher {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { abrirAcceso(); return; }
-    if (e.key === "Escape") { cerrarAcceso(); return; }
+    if (e.key === "Escape") { cerrarTodo(); return; }
     if (e.key === "1") { toggleAfeitadora(); return; }
     if (e.key === "2") { toggleSirena(); return; }
     if (e.key === "3") { sonidoExplosion(); return; }
